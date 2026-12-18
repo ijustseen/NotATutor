@@ -1,4 +1,5 @@
 import type { Session } from "./session";
+export const draftKey = "notatutor-draft";
 type Snapshot = {
   s: Session;
   index: number;
@@ -13,7 +14,10 @@ function database() {
     request.onsuccess = () => resolve(request.result);
   });
 }
+// Serialize reads and writes across rapid navigation between home and demo.
+let pending = Promise.resolve();
 export async function restore() {
+  await pending;
   const db = await database();
   return new Promise<Snapshot | undefined>((resolve, reject) => {
     const request = db
@@ -25,7 +29,12 @@ export async function restore() {
     db.close();
   });
 }
-export async function persist(value?: Snapshot) {
+export function persist(value?: Snapshot) {
+  const next = pending.then(() => storeLesson(value));
+  pending = next.catch(() => {});
+  return next;
+}
+async function storeLesson(value?: Snapshot) {
   const db = await database();
   return new Promise<void>((resolve, reject) => {
     const tx = db.transaction("lesson", "readwrite"),

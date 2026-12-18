@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import type { Session } from "../lib/session";
 export type Source = { file: File | null; text: string };
+const demoUrl = "https://not-a-tutor.vercel.app/demo";
 const labels = {
   solid: "✓ Correct",
   partial: "½ Partial",
@@ -16,6 +17,7 @@ export default function Results({
   reset: () => void;
   source: Source;
 }) {
+  const qr = useRef<HTMLDialogElement>(null);
   const reader = useRef<HTMLDialogElement>(null);
   const [url, setUrl] = useState("");
   useEffect(() => {
@@ -51,7 +53,19 @@ export default function Results({
         <button onClick={() => reader.current?.showModal()}>
           View material
         </button>
+        <button className="qr-trigger" onClick={() => qr.current?.showModal()}>
+          Show QR code
+        </button>
       </div>
+      <dialog ref={qr} className="qr-modal" aria-labelledby="share-title">
+        <h2 id="share-title">Try NotATutor</h2>
+        <p>Scan to start your own lesson</p>
+        <img src="/demo-qr.png" alt="QR code for the NotATutor demo" />
+        <a href={demoUrl} target="_blank" rel="noopener noreferrer">
+          not-a-tutor.vercel.app/demo
+        </a>
+        <button onClick={() => qr.current?.close()}>Close QR code</button>
+      </dialog>
       <dialog ref={reader} className="reader">
         <div>
           <button onClick={() => reader.current?.close()}>← Report</button>

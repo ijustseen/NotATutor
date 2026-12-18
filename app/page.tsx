@@ -1,14 +1,15 @@
+import HomeReset from "../components/HomeReset";
 import Avatar from "../components/Avatar";
 import Link from "next/link";
 const steps = [
-  ["Explain", "Alex asks for help. Explain each idea in your own words."],
+  ["Explain", "Minion asks for help. Explain each idea in your own words."],
   [
     "Watch the brain",
-    "Each explanation adds to the map. Alex may ask for an example.",
+    "Each explanation adds to the map. Minion may ask for an example.",
   ],
   [
-    "Watch Alex’s exam",
-    "The professor asks new questions. Alex can only use your explanations.",
+    "Watch Minion’s exam",
+    "The professor asks new questions. Minion can only use your explanations.",
   ],
 ];
 function Sketch({ step }: { step: number }) {
@@ -68,6 +69,7 @@ function Sketch({ step }: { step: number }) {
 export default function Home() {
   return (
     <main className="home">
+      <HomeReset />
       <h1 aria-label="NotATutor">
         <span>Not</span>
         <span>A</span>
@@ -80,7 +82,7 @@ export default function Home() {
             Not a tutor. You teach the AI —<br />
             you master the topic yourself.
           </h2>
-          <p>I’m Alex! On the exam, I only know what you teach me.</p>
+          <p>I’m Minion! On the exam, I only know what you teach me.</p>
         </div>
       </div>
       <section className="steps">

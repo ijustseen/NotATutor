@@ -21,7 +21,7 @@ export function assess(n: Concept, reference: string) {
     status,
     feedback:
       status === "solid"
-        ? "Alex recalled the main idea."
+        ? "Minion recalled the main idea."
         : status === "empty"
           ? "This idea was skipped."
           : "Compare with the material — " + reference.slice(0, 160),
@@ -143,7 +143,12 @@ export function applyTurn(
     }
     next.edges = [...edges.values()];
   }
-  if (added && clarify && !s.clarificationsUsed[id])
+  if (
+    added &&
+    clarify &&
+    !s.clarificationsUsed[id] &&
+    (!s.demo || !Object.values(s.clarificationsUsed).some(Boolean))
+  )
     next.clarificationsUsed = { ...s.clarificationsUsed, [id]: 1 };
   else {
     next.visited = [...s.visited, id];

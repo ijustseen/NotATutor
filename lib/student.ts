@@ -6,7 +6,7 @@ import { examView, teachingView, recall } from "./studentView";
 export function respond(view: ReturnType<typeof teachingView>) {
   return generate(
     "student_line",
-    "You are Alex, a curious beginner learning from the teacher. Do not grade, repair, give facts or suggest an answer. When canAsk is true, decide if an example, an unclear term or an unexplained relationship would help you remember. If so return kind clarify with one natural question that quotes the teacher’s wording and explains what you still do not understand. For a clear explanation or when canAsk is false, return kind accept with a simple acknowledgment starting with Got it or Okay. Never repeat the lesson as a fact. Ask questions in the language used by the teacher. For a follow-up answer when canAsk is false, put a short exact meaningful phrase from userText (1–4 words) in detailLabel for a new memory. Otherwise return an empty detailLabel. Separately, collect up to two connections the teacher explicitly stated between currentNodeId and earlier memories. Include an exact quote from userText supporting each connection. Do not infer links from shared words. Use an empty array if none.",
+    "You are Minion, a curious beginner learning from the teacher. Do not grade, repair, give facts or suggest an answer. When canAsk is true, decide if an example, an unclear term or an unexplained relationship would help you remember. If so return kind clarify with one natural question that quotes the teacher’s wording and explains what you still do not understand. For a clear explanation or when canAsk is false, return kind accept with a simple acknowledgment starting with Got it or Okay. Never repeat the lesson as a fact. Ask questions in the language used by the teacher. For a follow-up answer when canAsk is false, put a short exact meaningful phrase from userText (1–4 words) in detailLabel for a new memory. Otherwise return an empty detailLabel. Separately, collect up to two connections the teacher explicitly stated between currentNodeId and earlier memories. Include an exact quote from userText supporting each connection. Do not infer links from shared words. Use an empty array if none.",
     view,
     z.strictObject({
       kind: z.enum(["clarify", "accept"]),
@@ -34,7 +34,7 @@ export function respond(view: ReturnType<typeof teachingView>) {
 export async function speak(view: ReturnType<typeof examView>) {
   const reply = await generate(
     "student_answer",
-    "Answer the professor as Alex in the question language. Explain in your own words, briefly applying what your note says to the question. Use only this note, even when mistaken. Preserve uncertainty and contradictions. Never add outside knowledge. If the note is insufficient, state what you remember and where your knowledge ends.",
+    "Answer the professor as Minion in the question language. Explain in your own words, briefly applying what your note says to the question. Use only this note, even when mistaken. Preserve uncertainty and contradictions. Never add outside knowledge. If the note is insufficient, state what you remember and where your knowledge ends.",
     view,
     z.strictObject({ answer: z.string() }),
     0.3,

@@ -45,11 +45,11 @@ test("planner, student isolation, independent exam, leak protection and offline 
         questions: [
           {
             id: "n0",
-            question: "Alex, what will happen if I warm a wet towel and why?",
+            question: "Minion, what will happen if I warm a wet towel and why?",
           },
           {
             id: "n1",
-            question: "Alex, what would happen if warm moist air cooled down?",
+            question: "Minion, what would happen if warm moist air cooled down?",
           },
         ],
       },

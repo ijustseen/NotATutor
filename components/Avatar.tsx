@@ -14,7 +14,7 @@ export default function Avatar({
     <svg
       className={"avatar " + mode}
       viewBox="0 0 340 226"
-      aria-label={"Alex, " + mode}
+      aria-label={"Minion, " + mode}
       stroke="currentColor"
       strokeWidth="3.5"
       strokeLinejoin="round"

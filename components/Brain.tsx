@@ -68,7 +68,7 @@ function Brain({
   return (
     <section className="card memory">
       <div className="map-head">
-        <h3>Alex’s memory</h3>
+        <h3>Minion’s memory</h3>
         <span aria-live="polite">
           {total} {total === 1 ? "idea" : "ideas"} · {s.edges.length}{" "}
           {s.edges.length === 1 ? "link" : "links"}
@@ -125,7 +125,7 @@ function Brain({
             </svg>
             <p>
               {s.phase === "TEACHING" && s.visited.length < s.nodes.length
-                ? "Teach Alex an idea to see it here."
+                ? "Teach Minion an idea to see it here."
                 : "No ideas were taught."}
             </p>
           </div>
@@ -133,7 +133,7 @@ function Brain({
           <svg
             ref={svg}
             viewBox={`0 0 ${shape.width} ${shape.height}`}
-            aria-label="Alex’s memory graph"
+            aria-label="Minion’s memory graph"
             className="network"
             style={size}
           >

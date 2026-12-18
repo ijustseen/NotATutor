@@ -1,6 +1,6 @@
 import { makeCourse } from "../lib/client";
 import { readMaterial } from "../lib/files";
-import { sample } from "../lib/material";
+import { quickDemo } from "../lib/demo";
 import type { Course } from "../lib/session";
 import { useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
@@ -49,14 +49,19 @@ export default function MaterialGate({
     setError("");
     setProgress("Reading material…");
     try {
-      const text = file ? await readMaterial(file) : sample;
+      if (!file) {
+        const { course, text } = quickDemo();
+        start(course, false, { file: null, text });
+        return;
+      }
+      const text = await readMaterial(file);
       const { course, backup } = await makeCourse(
         text,
         file?.name.replace(/\.[^.]+$/, "") || "Gradient Descent",
         live,
         setProgress,
       );
-      start({ ...course, demo: !file }, backup, { file, text });
+      start(course, backup, { file, text });
     } catch (e) {
       setError(
         e instanceof Error && e.message.length < 140
@@ -150,10 +155,10 @@ export default function MaterialGate({
           onClick={prepare}
           aria-live="polite"
         >
-          {progress || (file ? "Start lesson" : "Take what u have")}{" "}
+          {progress || (file ? "Start lesson" : "Start quick demo")}{" "}
           <span aria-hidden>→</span>
         </button>
-        {!file && <small>Sample lesson · Gradient Descent</small>}
+        {!file && <small>Gradient Descent · 3 ideas · 3 exam questions</small>}
       </motion.section>
     </motion.main>
   );

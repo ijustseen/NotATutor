@@ -71,7 +71,14 @@ async function check() {
         );
       await p.locator(".material-gate").waitFor({ state: "detached" });
     };
-    p.on("dialog", (dialog) => dialog.accept());
+
+    const viaHome = async () => {
+      await p.locator(".home-link").click();
+      await p.locator(".home").waitFor();
+      await p.getByText("Teach the student", { exact: false }).last().click();
+      await p.locator(".material-gate").waitFor();
+      assert.equal(await p.locator(".demo").count(), 0);
+    };
     const nodes = p.locator("[data-node]"),
       links = p.locator("[data-link]");
     for (const [file, buffer, count] of [
@@ -85,7 +92,7 @@ async function check() {
       await p.getByText("Idea 1 of " + count).waitFor();
       assert((await p.locator(".idea").innerText()).includes("Evaporation"));
       console.log(file, count);
-      await click("Restart");
+      await viaHome();
     }
     const send = async (text: string) => {
       await p.locator("textarea").fill(text);
@@ -114,7 +121,7 @@ async function check() {
     await p.screenshot({ path: ".next/detail.png" });
     await click("Skip this idea");
     assert.equal(await nodes.count(), 2);
-    await click("Restart");
+    await viaHome();
     const large = Array.from(
       { length: 23 },
       (_, i) =>
@@ -150,9 +157,9 @@ async function check() {
       }),
     );
     console.log("Large text: 23 topics, zoom and auto-scroll");
-    await click("Restart");
-    await p.context().setOffline(true);
-    await click("Take what u have");
+    await viaHome();
+
+    await click("Start quick demo");
     await p.locator(".material-gate").waitFor({ state: "detached" });
     assert.equal(await p.locator(".quick button").count(), 2);
     await p.screenshot({ path: ".next/quick.png" });
@@ -167,16 +174,32 @@ async function check() {
     await p.locator(".recall").waitFor();
     assert.match(await p.locator(".recall").innerText(), /prediction errors/);
     await p.locator(".quick button").first().click();
-    await p.getByText("Idea 3 of 8").waitFor();
+    await p.getByText("Idea 3 of 3").waitFor();
     assert.equal(await nodes.count(), 2);
     assert.equal(await p.locator("[data-grade]").count(), 0);
     await p.context().setOffline(false);
-    await click("Restart");
-    await p.context().setOffline(true);
+    await viaHome();
+    await click("Start quick demo");
+    await p.locator(".material-gate").waitFor({ state: "detached" });
+    await p.getByText("Idea 1 of 3").waitFor();
+    assert.equal(await nodes.count(), 0);
+    await p.reload({ waitUntil: "networkidle" });
+    await p.getByText("Idea 1 of 3").waitFor();
+    for (const choice of [0, 1, 0])
+      await p.locator(".quick button").nth(choice).click();
+    await click("Send to the exam");
+    await p.getByText("Question 1 of 3").waitFor();
+    await viaHome();
+    await click("Start quick demo");
+    await p.locator(".material-gate").waitFor({ state: "detached" });
+    await p.getByText("Idea 1 of 3").waitFor();
+    assert.equal(await nodes.count(), 0);
+    await viaHome();
+
     for (const lines of [pitch, perfect, water]) {
       if (lines === water)
         await pick("notes.txt", Buffer.from(water.join("\n")));
-      else await click("Take what u have");
+      else await pick("gradient.txt", Buffer.from(perfect.join("\n\n")));
       await p.locator(".material-gate").waitFor({ state: "detached" });
       assert(await fits());
       await p.screenshot({ path: ".next/lesson.png" });
@@ -231,7 +254,7 @@ async function check() {
       );
       await click("Pause");
       await p.waitForTimeout(1400);
-      assert(await p.getByText("Alex is thinking…").isVisible());
+      assert(await p.getByText("Minion is thinking…").isVisible());
       await click("Resume");
       await p.locator(".exam-slip .row").waitFor();
       await click("Pause");
@@ -264,7 +287,7 @@ async function check() {
       await click("View material");
       if (lines === water)
         assert.equal(
-          await p.locator("dialog a").getAttribute("download"),
+          await p.locator(".reader a").getAttribute("download"),
           "notes.txt",
         );
       assert(
@@ -274,7 +297,17 @@ async function check() {
       console.log("Offline result", score);
       await click("Agent debug");
       await click("Close");
-      await click("Try again");
+      await click("Show QR code");
+      const qr = p.locator(".qr-modal");
+      assert.equal(
+        await qr.locator("a").getAttribute("href"),
+        "https://not-a-tutor.vercel.app/demo",
+      );
+      await qr.locator("img").evaluate((img: HTMLImageElement) => img.decode());
+      await p.screenshot({ path: ".next/qr.png" });
+      await click("Close QR code");
+      if (lines === water) await viaHome();
+      else await click("Try again");
       assert.equal(await nodes.count(), 0);
       assert.equal(await links.count(), 0);
     }

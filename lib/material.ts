@@ -80,39 +80,39 @@ export function passages(text: string) {
   return [...new Set(units)];
 }
 // The sample also works without a provider. The student asks for help,
-// while the examiner asks Alex to reason through a concrete situation.
+// while the examiner asks Minion to reason through a concrete situation.
 const sampleQuestions = [
   [
     "When we train a model, how do we tell how far off its predictions are? What does the loss function tell us to aim for?",
-    "Alex, two models have different losses on the same examples. Which would you choose and why?",
+    "Minion, two models have different losses on the same examples. Which would you choose and why?",
   ],
   [
     "I keep hearing about model parameters. What can we actually change inside the model, and how does that affect its predictions?",
-    "Alex, if the data stays the same, what can change a model’s predictions and therefore its loss?",
+    "Minion, if the data stays the same, what can change a model’s predictions and therefore its loss?",
   ],
   [
     "I’m trying to picture a gradient on a hill. What does it measure, and which way does its arrow point?",
-    "Alex, if you move a tiny distance in the direction of the gradient, what happens to the loss and why?",
+    "Minion, if you move a tiny distance in the direction of the gradient, what happens to the loss and why?",
   ],
   [
     "I understand we take steps during training. How does the learning rate control them, and what if we pick a bad value?",
-    "Alex, one run barely moves and another jumps past the best point. What setting could explain both behaviors?",
+    "Minion, one run barely moves and another jumps past the best point. What setting could explain both behaviors?",
   ],
   [
     "Once I have the gradient and a learning rate, how do I use them to update the parameters and go downhill?",
-    "Alex, a weight has a positive gradient. Describe the update rule and tell me which way the weight moves.",
+    "Minion, a weight has a positive gradient. Describe the update rule and tell me which way the weight moves.",
   ],
   [
     "If training reaches a minimum, what have we found? I’m unsure whether that means we have the best possible result.",
-    "Alex, the loss is lower here than at every nearby point. Can you conclude this is the best solution overall? Why?",
+    "Minion, the loss is lower here than at every nearby point. Can you conclude this is the best solution overall? Why?",
   ],
   [
     "Sometimes training jumps past the point we want. What causes overshoot, and what would I notice in the loss?",
-    "Alex, the loss starts bouncing back and forth after a change in step size. What might have happened?",
+    "Minion, the loss starts bouncing back and forth after a change in step size. What might have happened?",
   ],
   [
     "I don’t want to keep training forever. What signs of convergence should I look for, and when else might I stop?",
-    "Alex, the training budget is nearly used up. What evidence would you check before deciding to end the run?",
+    "Minion, the training budget is nearly used up. What evidence would you check before deciding to end the run?",
   ],
 ];
 const samplePairs = new Map(
@@ -153,8 +153,8 @@ export function localExam(label: string, source: string) {
   return (
     samplePairs.get(source)?.[1] ??
     (/[а-яё]/i.test(source)
-      ? `Алекс, по каким ключевым признакам можно отличить «${label}» от похожих понятий? Обоснуй ответ.`
-      : `Alex, which defining features would help you distinguish “${label}” from similar ideas? Explain your reasoning.`)
+      ? `Minion, по каким ключевым признакам можно отличить «${label}» от похожих понятий? Обоснуй ответ.`
+      : `Minion, which defining features would help you distinguish “${label}” from similar ideas? Explain your reasoning.`)
   );
 }
 export function assemble(

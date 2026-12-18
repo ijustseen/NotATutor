@@ -41,7 +41,7 @@ export default function Student({
       className="student"
       type="button"
       onClick={tap}
-      aria-label="Boop Alex"
+      aria-label="Boop Minion"
     >
       <Avatar mode={mode} score={score} squint={!!hit} />
       {hit && (

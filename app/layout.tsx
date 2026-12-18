@@ -5,7 +5,7 @@ import "@fontsource/nunito/latin-900.css";
 import "./style.css";
 export const metadata = {
   title: "NotATutor",
-  description: "Learn from your own material by teaching Alex.",
+  description: "Learn from your own material by teaching Minion.",
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

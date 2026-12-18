@@ -1,7 +1,16 @@
-import { passages, sample } from "./material";
+import { passages, sample, assemble, localOutline } from "./material";
 
 // Match the source passage, since live planning can reorder or merge topics.
 const topics = passages(sample);
+export function quickDemo() {
+  const parts = [topics[0], topics[3], topics[6]];
+  const outline = localOutline(parts, "Gradient Descent");
+  outline.ideas[0].label = "Loss";
+  return {
+    course: { ...assemble([{ outline, parts }]), demo: true },
+    text: parts.join("\n\n"),
+  };
+}
 const choices = [
   [
     [
@@ -36,7 +45,7 @@ const choices = [
   [
     [
       "A higher learning rate always improves accuracy.",
-      "The learning rate sets step size. Big steps can overshoot.",
+      "The learning rate sets step size. Big steps can overshoot and raise loss.",
     ],
     [
       "Small steps can slow training. Huge ones may overshoot.",
@@ -65,7 +74,7 @@ const choices = [
   ],
   [
     [
-      "Too large a step can jump past the minimum and raise loss.",
+      "A high learning rate can jump past the minimum and raise loss.",
       "Overshoot happens because the learning rate is too small.",
     ],
     [

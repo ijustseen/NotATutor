@@ -1568,3 +1568,60 @@ button.student {
     display: none;
   }
 }
+.demo header .home-link {
+  font: 900 15px Nunito;
+  color: var(--ink);
+  background: var(--card);
+  border: 2px solid;
+  border-radius: 10px;
+  padding: 6px 12px;
+  box-shadow: 2px 3px;
+  text-shadow: none;
+  -webkit-text-stroke: 0;
+  transform: none;
+}
+.qr-trigger {
+  background: #ffe365;
+}
+.qr-modal {
+  margin: auto;
+  max-height: 94dvh;
+  padding: clamp(16px, 3vh, 32px);
+  width: min(94vw, 560px);
+  background: var(--card);
+  color: var(--ink);
+  border: 3px solid;
+  border-radius: 22px;
+  box-shadow: 6px 7px var(--ink);
+  text-align: center;
+}
+.qr-modal::backdrop {
+  background: #12162cce;
+}
+.qr-modal h2,
+.qr-modal p {
+  margin: 0 0 6px;
+}
+.qr-modal img {
+  margin: 12px auto;
+  width: min(100%, 57dvh);
+  aspect-ratio: 1;
+  image-rendering: pixelated;
+  border: 2px solid;
+  border-radius: 12px;
+}
+.qr-modal a {
+  display: block;
+  text-decoration: underline;
+  font-size: clamp(14px, 4vw, 20px);
+  margin-bottom: 18px;
+}
+@media (max-width: 520px) {
+  .demo header .home-link {
+    padding: 5px 8px;
+    font-size: 13px;
+  }
+  .demo header a {
+    font-size: 23px;
+  }
+}

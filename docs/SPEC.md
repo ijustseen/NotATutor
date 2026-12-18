@@ -74,7 +74,7 @@ Desktop layout, two columns, full viewport height. The demo is designed for a pr
 **Left column — stage**
 
 - Paper-cutout avatar, large enough to read emotions from the back row.
-- Caption with the student’s name: **Alex, the student**. Fixed. No naming UI.
+- Caption with the student’s name: **Minion, the student**. Fixed. No naming UI.
 - Graph panel titled **Student’s brain**, always visible. Six nodes. Legend for the four colors.
 - During the exam, the node or edge the student is answering from is highlighted.
 
@@ -405,10 +405,10 @@ Thresholds use that integer.
 
 | Percent | Avatar | Result headline |
 | --- | --- | --- |
-| 0–49 | `hammer` | Alex did not pass |
-| 50–69 | `shy` | Alex scraped by |
-| 70–85 | `calm` | Alex passed |
-| 86–100 | `celebrate` | Alex nailed it |
+| 0–49 | `hammer` | Minion did not pass |
+| 50–69 | `shy` | Minion scraped by |
+| 70–85 | `calm` | Minion passed |
+| 86–100 | `celebrate` | Minion nailed it |
 
 With 6 questions the visible scores are 0, 17, 33, 50, 67, 83, 100. With 8: 0, 13, 25, 38, 50, 63, 75, 88, 100.
 
@@ -517,7 +517,7 @@ Response:
 
 | Node | Opening line |
 | --- | --- |
-| `loss` | I’m Alex. Can you explain the loss function to me? |
+| `loss` | I’m Minion. Can you explain the loss function to me? |
 | `gradient` | What is the gradient? |
 | `lr` | What is the learning rate for? |
 | `update` | How do the parameters actually change? |

@@ -11,7 +11,7 @@ import {
 } from "../../lib/session";
 import { lesson, questions, examAnswer } from "../../lib/client";
 import { demoReplies } from "../../lib/demo";
-import { restore, persist } from "../../lib/progress";
+import { restore, persist, draftKey } from "../../lib/progress";
 import Results, { type Source } from "../../components/Results";
 import Voice from "../../components/Voice";
 import Student from "../../components/Student";
@@ -20,10 +20,10 @@ import { AnimatePresence } from "framer-motion";
 import Brain from "../../components/Brain";
 
 const headlines = {
-  hammer: "Alex did not pass",
-  shy: "Alex scraped by",
-  calm: "Alex passed",
-  celebrate: "Alex nailed it",
+  hammer: "Minion did not pass",
+  shy: "Minion scraped by",
+  calm: "Minion passed",
+  celebrate: "Minion nailed it",
 };
 export default function SessionScreen({ live }: { live: boolean }) {
   const [trace, setTrace] = useState({ spoken: "—", graded: "—" });
@@ -84,7 +84,7 @@ export default function SessionScreen({ live }: { live: boolean }) {
   const [recording, listen] = useState(false);
   const [ready, loaded] = useState(false),
     [storageError, failed] = useState(false);
-  const draftKey = "notatutor-draft";
+
   useEffect(() => {
     let active = true;
     restore()
@@ -136,10 +136,13 @@ export default function SessionScreen({ live }: { live: boolean }) {
     set(initial(course));
     warn(backup);
   }
+  const revision = useRef(0);
   const target = q?.targetNodeId ?? s.currentNodeId;
   async function send(input = draft.trim()) {
+    const version = revision.current;
     lock(true);
     const res = await lesson(s, input, live);
+    if (version !== revision.current) return;
     pick(undefined);
     set(res.next);
     show(res.view);
@@ -149,8 +152,10 @@ export default function SessionScreen({ live }: { live: boolean }) {
     lock(false);
   }
   async function beginExam() {
+    const version = revision.current;
     lock(true);
     const res = await questions(s, live);
+    if (version !== revision.current) return;
     if (res.backup) warn(true);
     pick(undefined);
     set({ ...s, phase: "EXAM", exam: res.questions });
@@ -159,8 +164,10 @@ export default function SessionScreen({ live }: { live: boolean }) {
   async function advance() {
     if (!q || busy) return;
     if (!q.studentAnswer) {
+      const version = revision.current;
       lock(true);
       const { view, mark, trace, status } = await examAnswer(s, q, live);
+      if (version !== revision.current) return;
       record(trace);
       lock(false);
       show(view);
@@ -206,6 +213,9 @@ export default function SessionScreen({ live }: { live: boolean }) {
     };
   }, [q, paused, busy]);
   function reset() {
+    revision.current++;
+    lock(false);
+    listen(false);
     persist().catch(() => failed(true));
     save(undefined);
     set(initial());
@@ -224,14 +234,14 @@ export default function SessionScreen({ live }: { live: boolean }) {
   if (!ready) return null;
   const setup = s.phase === "SETUP";
   const title = exam
-    ? "Professor → Alex"
+    ? "Professor → Minion"
     : s.phase === "RESULT"
       ? "Report card"
       : done
         ? "Lesson complete"
         : clarifying
           ? "Follow-up"
-          : "Alex asks";
+          : "Minion asks";
   return (
     <>
       <AnimatePresence>
@@ -242,18 +252,13 @@ export default function SessionScreen({ live }: { live: boolean }) {
           <header className="flex items-center justify-between">
             <Link href="/">NotATutor</Link>
             <div className="tools">
-              {s.phase !== "RESULT" && (
-                <button
-                  className="debug"
-                  disabled={busy || recording}
-                  onClick={() => {
-                    if (confirm("Clear this lesson and its saved material?"))
-                      reset();
-                  }}
-                >
-                  Restart
-                </button>
-              )}
+              <Link
+                className="home-link"
+                href="/"
+                title="End lesson and go home"
+              >
+                ← Home
+              </Link>
               <span className="connection">
                 {live
                   ? backup
@@ -278,7 +283,14 @@ export default function SessionScreen({ live }: { live: boolean }) {
             </p>
           )}
           <div className={replies ? "classroom with-replies" : "classroom"}>
-            <Brain s={s} q={q} notes={notes} focus={current?.id} pick={pick} />
+            <Brain
+              key={"session-" + revision.current}
+              s={s}
+              q={q}
+              notes={notes}
+              focus={current?.id}
+              pick={pick}
+            />
             <div className="dialogue" key={"student-" + s.phase}>
               <Student mode={mode} score={s.finalScorePercent} />
               <div
@@ -288,7 +300,7 @@ export default function SessionScreen({ live }: { live: boolean }) {
               >
                 {exam ? (
                   <>
-                    <small>Alex · Answering the professor</small>
+                    <small>Minion · Answering the professor</small>
                     <h2>{q?.studentAnswer ?? "Let me think…"}</h2>
                   </>
                 ) : s.phase === "RESULT" && !picked ? (
@@ -298,7 +310,7 @@ export default function SessionScreen({ live }: { live: boolean }) {
                   </>
                 ) : skipped && !picked && !done ? (
                   <>
-                    <small>Alex · Skipped</small>
+                    <small>Minion · Skipped</small>
                     <h2>Let’s move on. My notes haven’t changed.</h2>
                   </>
                 ) : current ? (
@@ -313,7 +325,7 @@ export default function SessionScreen({ live }: { live: boolean }) {
                   </>
                 ) : (
                   <>
-                    <small>Alex · Your student</small>
+                    <small>Minion · Your student</small>
                     <h2>
                       {done
                         ? "I’ll have to say I don’t know."
@@ -349,10 +361,10 @@ export default function SessionScreen({ live }: { live: boolean }) {
                     />
                     {done ? (
                       <div className="ready">
-                        <h2>Ready for Alex’s exam?</h2>
+                        <h2>Ready for Minion’s exam?</h2>
                         <p>
-                          The professor will ask Alex new questions. Alex can
-                          only use your explanations. A correct idea earns 1
+                          The professor will ask Minion new questions. Minion
+                          can only use your explanations. A correct idea earns 1
                           point, a partial answer earns ½.
                         </p>
                         <button
@@ -393,8 +405,8 @@ export default function SessionScreen({ live }: { live: boolean }) {
                               disabled={busy}
                               placeholder={
                                 clarifying
-                                  ? "Answer Alex’s question…"
-                                  : "Explain it to Alex in your own words…"
+                                  ? "Answer Minion’s question…"
+                                  : "Explain it to Minion in your own words…"
                               }
                               aria-label="Your explanation"
                               value={draft}
@@ -409,6 +421,7 @@ export default function SessionScreen({ live }: { live: boolean }) {
                               onChange={(e) => write(e.target.value)}
                             />
                             <Voice
+                              key={"session-" + revision.current}
                               draft={draft}
                               write={write}
                               disabled={busy}
@@ -464,7 +477,7 @@ export default function SessionScreen({ live }: { live: boolean }) {
                         </p>
                       </div>
                     ) : (
-                      <p>Alex is thinking…</p>
+                      <p>Minion is thinking…</p>
                     )}
                   </div>
                 )}
@@ -522,7 +535,7 @@ export default function SessionScreen({ live }: { live: boolean }) {
                 {live ? "Live AI" : "Offline simulation"} · spoken:{" "}
                 {trace.spoken} · graded: {trace.graded}
               </p>
-              <p>Source shared with Alex: no</p>
+              <p>Source shared with Minion: no</p>
               <h4>Student view</h4>
               <pre>{JSON.stringify(view, null, 2)}</pre>
               <h4>Last memory update</h4>
