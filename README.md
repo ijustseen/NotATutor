@@ -1,6 +1,6 @@
 # NotATutor
 
-Learn by explaining a document to Alex, then watch the exam. The browser owns the session. Refreshing clears it.
+Learn by explaining a document to Alex, then watch the exam. The browser stores one lesson and its original file in IndexedDB until Restart or Try again. The draft stays in the current tab. Refresh resumes the last completed turn and pauses any exam. Use one tab per browser profile.
 
 ## Run locally
 
@@ -22,7 +22,7 @@ Alex may ask one follow-up per idea. A new detail adds a purple node connected t
 
 Copy `.env.example` to `.env.local` if missing. Set `LLM_BASE_URL` to the provider’s OpenAI-compatible API base, `LLM_MODEL` to a model supporting strict JSON Schema and temperature, and `LLM_API_KEY` to its server-side key. Keep `DEMO_MODE=live`. Restart Next.js after changing the file. The demo uses Chat Completions. A bare origin defaults to `/v1`.
 
-**Live AI** means credentials are configured. The file itself stays in the browser. In live mode extracted text, explanations and graph data go to the configured provider and may incur charges. The routes have no authentication or rate limiting. Run on localhost. Use `DEMO_MODE=scripted` or leave the key empty to keep the lesson local. Offline grading uses word overlap and can misclassify synonyms or contradictions.
+**Live AI** means credentials are configured. The file itself stays in the browser. In live mode extracted text, explanations and graph data go to the configured provider and may incur charges. The routes have no authentication or rate limiting. Run on localhost. Use `DEMO_MODE=scripted` or leave the key empty to keep the lesson local. Offline grading compares concepts within sentences, some English and Russian synonyms, direction and negation. These heuristics have limited coverage. In live mode Alex may paraphrase notes. A second model call checks support before grading. Unverified answers fall back to the original notes.
 
 The student request excludes source passages, planned links and professor comments. Notes retain up to 240 characters for each input plus a possible follow-up. Invalid responses trigger a retry within the time budget of 35 seconds per planning batch, 25 per exam question batch or 12 per student or grading call. A failed call uses a local fallback. **Agent debug** shows the projected student view, with the original passage separately available during the exam and results.
 

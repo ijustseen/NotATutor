@@ -160,3 +160,21 @@ test("short core explanations count and partial credit survives rounding", async
   assert.equal(result.percent, 100);
   assert.equal(scoreExam([{ points: 0.5 }]), 50);
 });
+import { localGrade } from "../lib/localGrade";
+test("offline handles paraphrase, direction and negation", () => {
+  const check = (text: string) => localGrade("Evaporation", text, water[0]);
+  assert.equal(check("При нагревании жидкость превращается в пар."), "solid");
+  assert.equal(
+    check("Water vapor turns into liquid water when heated."),
+    "wrong",
+  );
+  assert.equal(check("Liquid water does not become vapor."), "wrong");
+  assert.equal(
+    localGrade(
+      "Speed",
+      "Speed falls when heated.",
+      "Speed increases when heated.",
+    ),
+    "wrong",
+  );
+});

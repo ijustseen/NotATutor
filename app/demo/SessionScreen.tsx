@@ -4,7 +4,6 @@ import { useState, useEffect, useMemo, useRef } from "react";
 import {
   initial,
   memories,
-  fullNote,
   reaction,
   scoreExam,
   type Session,
@@ -12,6 +11,9 @@ import {
 } from "../../lib/session";
 import { lesson, questions, examAnswer } from "../../lib/client";
 import { demoReplies } from "../../lib/demo";
+import { restore, persist } from "../../lib/progress";
+import Results, { type Source } from "../../components/Results";
+import Voice from "../../components/Voice";
 import Student from "../../components/Student";
 import MaterialGate from "../../components/MaterialGate";
 import { AnimatePresence } from "framer-motion";
@@ -23,48 +25,6 @@ const headlines = {
   calm: "Alex passed",
   celebrate: "Alex nailed it",
 };
-function Results({ s, reset }: { s: Session; reset: () => void }) {
-  const score = s.finalScorePercent!;
-  return (
-    <>
-      <div className="flex items-center justify-between gap-2">
-        <h2>Final score</h2>
-        <strong className="score">{score}%</strong>
-      </div>
-      <button className="primary" onClick={reset}>
-        Try again
-      </button>
-      <h3>Taught well</h3>
-      <p>
-        {s.nodes
-          .filter((n) => n.status === "solid")
-          .map((n) => n.label)
-          .join(" · ") || "None"}
-      </p>
-      <h3>Gaps and mistakes</h3>
-      {s.nodes.every((n) => n.status === "solid")
-        ? "None"
-        : s.nodes
-            .filter((n) => n.status !== "solid")
-            .map((n) => (
-              <p key={n.id}>
-                <b>{n.label}</b> — {fullNote(s, n) || "Not taught."}
-              </p>
-            ))}
-      <h3>Exam breakdown</h3>
-      {s.exam.map((q) => (
-        <article key={q.questionId} className="row">
-          <small>{s.nodes.find((n) => n.id === q.targetNodeId)?.label}</small>
-          <h4>{q.question}</h4>
-          <p>“{q.studentAnswer}”</p>
-          <p>
-            <b>{q.points} / 1</b> · {q.professorComment}
-          </p>
-        </article>
-      ))}
-    </>
-  );
-}
 export default function SessionScreen({ live }: { live: boolean }) {
   const [trace, setTrace] = useState({ spoken: "—", graded: "—" });
   const [backup, warn] = useState(false);
@@ -120,7 +80,59 @@ export default function SessionScreen({ live }: { live: boolean }) {
           : s.phase === "TEACHING" && !draft && !done
             ? "asking"
             : "idle";
-  function start(course: Course, backup: boolean) {
+  const [source, save] = useState<Source>();
+  const [recording, listen] = useState(false);
+  const [ready, loaded] = useState(false),
+    [storageError, failed] = useState(false);
+  const draftKey = "notatutor-draft";
+  useEffect(() => {
+    let active = true;
+    restore()
+      .then((data) => {
+        if (!active || !data) return;
+        set(data.s);
+        save(data.source);
+        select(data.index);
+        warn(data.backup);
+        pause(data.s.phase === "EXAM");
+        const draft = JSON.parse(sessionStorage.getItem(draftKey) ?? "null");
+        if (
+          draft?.turn === data.s.transcript.length &&
+          draft.topic === data.s.topic
+        )
+          write(draft.text);
+      })
+      .catch(() => failed(true))
+      .finally(() => {
+        if (active) loaded(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+  useEffect(() => {
+    if (!ready || !source) return;
+    persist({ source, s, index, backup }).catch(() => failed(true));
+  }, [ready, source, s, index, backup]);
+  useEffect(() => {
+    if (!ready) return;
+    try {
+      if (draft)
+        sessionStorage.setItem(
+          draftKey,
+          JSON.stringify({
+            turn: s.transcript.length,
+            topic: s.topic,
+            text: draft,
+          }),
+        );
+      else sessionStorage.removeItem(draftKey);
+    } catch {
+      failed(true);
+    }
+  }, [ready, draft, s.transcript.length, s.topic]);
+  function start(course: Course, backup: boolean, material: Source) {
+    save(material);
     set(initial(course));
     warn(backup);
   }
@@ -194,6 +206,8 @@ export default function SessionScreen({ live }: { live: boolean }) {
     };
   }, [q, paused, busy]);
   function reset() {
+    persist().catch(() => failed(true));
+    save(undefined);
     set(initial());
     pick(undefined);
     write("");
@@ -207,6 +221,7 @@ export default function SessionScreen({ live }: { live: boolean }) {
     remember(null);
     toggle(false);
   }
+  if (!ready) return null;
   const setup = s.phase === "SETUP";
   const title = exam
     ? "Professor → Alex"
@@ -227,6 +242,18 @@ export default function SessionScreen({ live }: { live: boolean }) {
           <header className="flex items-center justify-between">
             <Link href="/">NotATutor</Link>
             <div className="tools">
+              {s.phase !== "RESULT" && (
+                <button
+                  className="debug"
+                  disabled={busy || recording}
+                  onClick={() => {
+                    if (confirm("Clear this lesson and its saved material?"))
+                      reset();
+                  }}
+                >
+                  Restart
+                </button>
+              )}
               <span className="connection">
                 {live
                   ? backup
@@ -245,6 +272,11 @@ export default function SessionScreen({ live }: { live: boolean }) {
               </button>
             </div>
           </header>
+          {storageError && (
+            <p role="alert">
+              Browser storage unavailable. Changes may not survive a reload.
+            </p>
+          )}
           <div className={replies ? "classroom with-replies" : "classroom"}>
             <Brain s={s} q={q} notes={notes} focus={current?.id} pick={pick} />
             <div className="dialogue" key={"student-" + s.phase}>
@@ -348,33 +380,47 @@ export default function SessionScreen({ live }: { live: boolean }) {
                         <form
                           onSubmit={(e) => {
                             e.preventDefault();
-                            if (!busy && draft.trim()) void send();
+                            if (!busy && !recording && draft.trim())
+                              void send();
                           }}
                         >
-                          <textarea
-                            rows={2}
-                            key={s.transcript.length}
-                            ref={inputRef}
-                            disabled={busy}
-                            placeholder={
-                              clarifying
-                                ? "Answer Alex’s question…"
-                                : "Explain it to Alex in your own words…"
-                            }
-                            aria-label="Your explanation"
-                            value={draft}
-                            maxLength={240}
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter" && (e.metaKey || e.ctrlKey))
-                                e.currentTarget.form?.requestSubmit();
-                            }}
-                            onChange={(e) => write(e.target.value)}
-                          />
+                          <div className="dictate">
+                            <textarea
+                              readOnly={recording}
+                              rows={2}
+                              key={s.transcript.length}
+                              ref={inputRef}
+                              disabled={busy}
+                              placeholder={
+                                clarifying
+                                  ? "Answer Alex’s question…"
+                                  : "Explain it to Alex in your own words…"
+                              }
+                              aria-label="Your explanation"
+                              value={draft}
+                              maxLength={240}
+                              onKeyDown={(e) => {
+                                if (
+                                  e.key === "Enter" &&
+                                  (e.metaKey || e.ctrlKey)
+                                )
+                                  e.currentTarget.form?.requestSubmit();
+                              }}
+                              onChange={(e) => write(e.target.value)}
+                            />
+                            <Voice
+                              draft={draft}
+                              write={write}
+                              disabled={busy}
+                              active={recording}
+                              setActive={listen}
+                            />
+                          </div>
                           <div className="actions">
                             <button
                               type="button"
                               className="skip"
-                              disabled={busy}
+                              disabled={busy || recording}
                               onClick={() => send("skip")}
                             >
                               {clarifying ? "Skip follow-up" : "Skip this idea"}
@@ -382,7 +428,7 @@ export default function SessionScreen({ live }: { live: boolean }) {
                             <small>{draft.length}/240</small>
                             <button
                               className="primary"
-                              disabled={busy || !draft.trim()}
+                              disabled={recording || busy || !draft.trim()}
                             >
                               {busy ? "Listening…" : "Send"}{" "}
                               <span aria-hidden>➜</span>
@@ -422,7 +468,9 @@ export default function SessionScreen({ live }: { live: boolean }) {
                     )}
                   </div>
                 )}
-                {s.phase === "RESULT" && <Results s={s} reset={reset} />}
+                {s.phase === "RESULT" && (
+                  <Results source={source!} s={s} reset={reset} />
+                )}
               </div>
               {q && (
                 <div className="exam-nav">
@@ -449,7 +497,7 @@ export default function SessionScreen({ live }: { live: boolean }) {
                   <button
                     type="button"
                     key={reply}
-                    disabled={busy || !!draft.trim()}
+                    disabled={recording || busy || !!draft.trim()}
                     onClick={() => send(reply)}
                   >
                     <span aria-hidden>{i ? "B" : "A"}</span>

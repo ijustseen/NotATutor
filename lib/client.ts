@@ -130,7 +130,7 @@ export async function examAnswer(s: Session, q: Question, live: boolean) {
       }>(
         "exam/step",
         { ...local.view, reference: s.references[q.targetNodeId] },
-        27000,
+        39000,
       )
     : null;
   const studentAnswer = result?.studentAnswer ?? local.mark.studentAnswer;

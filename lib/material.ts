@@ -22,18 +22,6 @@ export type Idea = {
 };
 export type Outline = { title: string; ideas: Idea[] };
 export const maxChars = 80000;
-const stop = new Set(
-  "that this with what which when where from these their into them each more then than they about other have will there also such your does being some after over under both это как для что при или его так между может могут через этом если она они быть".split(
-    " ",
-  ),
-);
-export function terms(text: string) {
-  return new Set(
-    (text.toLowerCase().match(/[\p{L}\p{N}]{4,}/gu) ?? []).filter(
-      (w) => !stop.has(w),
-    ),
-  );
-}
 // Keep headings with the following paragraph. Split dense prose at sentence boundaries.
 export function passages(text: string) {
   const rows = text

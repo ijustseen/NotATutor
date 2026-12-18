@@ -35,7 +35,11 @@ export default function MaterialGate({
   live,
 }: {
   live: boolean;
-  start: (course: Course, backup: boolean) => void;
+  start: (
+    course: Course,
+    backup: boolean,
+    source: import("./Results").Source,
+  ) => void;
 }) {
   const [file, choose] = useState<File | null>(null);
   const [progress, setProgress] = useState("");
@@ -52,7 +56,7 @@ export default function MaterialGate({
         live,
         setProgress,
       );
-      start({ ...course, demo: !file }, backup);
+      start({ ...course, demo: !file }, backup, { file, text });
     } catch (e) {
       setError(
         e instanceof Error && e.message.length < 140
@@ -122,8 +126,8 @@ export default function MaterialGate({
           {!file
             ? "TXT · Markdown · DOCX · PDF"
             : live
-              ? "Starting sends extracted text to the configured AI provider."
-              : "Your file will be processed locally."}
+              ? "Saved in this browser until reset. Starting sends text to the AI provider."
+              : "Saved in this browser until reset."}
         </p>
         {error && <p role="alert">{error}</p>}
         {file ? (

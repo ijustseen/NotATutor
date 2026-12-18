@@ -71,6 +71,7 @@ async function check() {
         );
       await p.locator(".material-gate").waitFor({ state: "detached" });
     };
+    p.on("dialog", (dialog) => dialog.accept());
     const nodes = p.locator("[data-node]"),
       links = p.locator("[data-link]");
     for (const [file, buffer, count] of [
@@ -84,7 +85,7 @@ async function check() {
       await p.getByText("Idea 1 of " + count).waitFor();
       assert((await p.locator(".idea").innerText()).includes("Evaporation"));
       console.log(file, count);
-      await p.reload({ waitUntil: "networkidle" });
+      await click("Restart");
     }
     const send = async (text: string) => {
       await p.locator("textarea").fill(text);
@@ -101,6 +102,11 @@ async function check() {
     await p.getByText("Skip follow-up").waitFor();
     assert.equal(await nodes.count(), 1);
     assert.equal(await links.count(), 0);
+    await p.locator("textarea").fill("draft");
+    await p.reload({ waitUntil: "networkidle" });
+    await p.getByText("Skip follow-up").waitFor();
+    assert.equal(await p.locator("textarea").inputValue(), "draft");
+    assert.equal(await nodes.count(), 1);
     await send("Hot water turns into water vapor.");
     assert.equal(await nodes.count(), 2);
     assert.equal(await links.count(), 1);
@@ -108,7 +114,7 @@ async function check() {
     await p.screenshot({ path: ".next/detail.png" });
     await click("Skip this idea");
     assert.equal(await nodes.count(), 2);
-    await p.reload({ waitUntil: "networkidle" });
+    await click("Restart");
     const large = Array.from(
       { length: 23 },
       (_, i) =>
@@ -144,12 +150,19 @@ async function check() {
       }),
     );
     console.log("Large text: 23 topics, zoom and auto-scroll");
-    await p.reload({ waitUntil: "networkidle" });
+    await click("Restart");
     await p.context().setOffline(true);
     await click("Take what u have");
     await p.locator(".material-gate").waitFor({ state: "detached" });
     assert.equal(await p.locator(".quick button").count(), 2);
     await p.screenshot({ path: ".next/quick.png" });
+    await p.evaluate(`window.SpeechRecognition=class {
+      start(){this.onresult({results:[[{transcript:"проверка"}]]});this.onend()}
+      abort(){}
+    }`);
+    await click("Dictate answer");
+    assert.equal(await p.locator("textarea").inputValue(), "проверка");
+    await p.locator("textarea").fill("");
     await p.locator(".quick button").first().click();
     await p.locator(".recall").waitFor();
     assert.match(await p.locator(".recall").innerText(), /prediction errors/);
@@ -158,7 +171,7 @@ async function check() {
     assert.equal(await nodes.count(), 2);
     assert.equal(await p.locator("[data-grade]").count(), 0);
     await p.context().setOffline(false);
-    await p.reload({ waitUntil: "networkidle" });
+    await click("Restart");
     await p.context().setOffline(true);
     for (const lines of [pitch, perfect, water]) {
       if (lines === water)
@@ -223,6 +236,12 @@ async function check() {
       await p.locator(".exam-slip .row").waitFor();
       await click("Pause");
       assert.equal(await p.locator("[data-grade]").count(), 1);
+      if (lines === water) {
+        await p.context().setOffline(false);
+        await p.reload({ waitUntil: "networkidle" });
+        await p.getByText("Resume").waitFor();
+        assert.equal(await p.locator("[data-grade]").count(), 1);
+      }
       await p.screenshot({ path: ".next/exam.png" });
       await p.waitForTimeout(2650);
       assert(await p.getByText("Question 1 of", { exact: false }).isVisible());
@@ -234,6 +253,24 @@ async function check() {
         .waitFor();
       await p.waitForTimeout(1000);
       await p.screenshot({ path: ".next/report.png" });
+      const box = await p.locator(".student").boundingBox();
+      await p.locator(".student").hover();
+      assert.deepEqual(await p.locator(".student").boundingBox(), box);
+      assert.equal(await p.locator(".marked").count(), lines.length);
+      if (lines === water) {
+        await p.reload({ waitUntil: "networkidle" });
+        await p.locator(".score").waitFor();
+      }
+      await click("View material");
+      if (lines === water)
+        assert.equal(
+          await p.locator("dialog a").getAttribute("download"),
+          "notes.txt",
+        );
+      assert(
+        (await p.locator("dialog article").innerText()).includes(lines[0]),
+      );
+      await click("← Report");
       console.log("Offline result", score);
       await click("Agent debug");
       await click("Close");

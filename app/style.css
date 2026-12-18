@@ -61,12 +61,12 @@ button,
     transform 0.12s,
     box-shadow 0.12s;
 }
-button:hover:enabled,
+button:where(:not(.student)):hover:enabled,
 .button:hover {
   transform: translate(-1px, -1px);
   box-shadow: 5px 5px var(--ink);
 }
-button:active:enabled,
+button:where(:not(.student)):active:enabled,
 .button:active {
   transform: translate(2px, 2px);
   box-shadow: 2px 2px var(--ink);
@@ -568,6 +568,8 @@ header a {
 }
 @media (max-width: 520px) {
   .tools {
+    flex-wrap: wrap;
+    justify-content: flex-end;
     gap: 4px;
   }
   .connection,
@@ -794,8 +796,7 @@ header a {
   min-height: 0;
   animation: arrive 0.4s ease-out;
 }
-button.student,
-button.student:is(:hover, :active):enabled {
+button.student {
   background: none;
   box-shadow: none;
   border: 0;
@@ -1384,5 +1385,186 @@ button.student:is(:hover, :active):enabled {
   }
   .with-replies .dialogue .student {
     height: 60%;
+  }
+}
+.dictate {
+  position: relative;
+}
+.content .dictate textarea {
+  display: block;
+  width: 100%;
+  padding: 12px 110px 12px 14px;
+  line-height: 1.35;
+}
+.voice {
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.voice select {
+  font-size: 13px;
+  font-weight: 900;
+}
+.voice button {
+  padding: 7px;
+  background: #a5ecdf;
+  border-radius: 50%;
+  box-shadow: 1px 2px var(--ink);
+}
+.voice button[aria-pressed="true"] {
+  background: #ffa19a;
+}
+.dictate small:not(:empty) {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 6px;
+  color: #754025;
+}
+.summary,
+.totals,
+.report-actions,
+.marked > div,
+.reader > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.summary {
+  background: #ffe375;
+  border: 3px solid;
+  border-radius: 15px;
+  padding: 0 18px;
+  transform: rotate(-1deg);
+  margin: 6px 3px 14px;
+}
+.summary .score {
+  font-size: clamp(36px, 4vw, 60px);
+}
+.solid {
+  --tone: #d7f7e5;
+  --edge: #198355;
+}
+.partial {
+  --tone: #fff0bd;
+  --edge: #aa6500;
+}
+.wrong {
+  --tone: #ffdedc;
+  --edge: #c33946;
+}
+.empty {
+  --tone: #e6e5f0;
+  --edge: #66647c;
+}
+.totals {
+  justify-content: flex-start;
+}
+.totals span,
+.marked small {
+  background: var(--tone);
+  border: 2px solid var(--edge);
+  border-radius: 8px;
+  padding: 3px 8px;
+  font-size: 14px;
+  font-weight: 900;
+}
+.report-actions {
+  margin: 18px 0;
+  justify-content: flex-start;
+  gap: 14px;
+}
+.report-actions button,
+.reader button {
+  font-size: 18px;
+  padding: 9px 13px;
+}
+.marked {
+  border: 2px solid var(--edge);
+  border-left-width: 7px;
+  border-radius: 14px;
+  background: white;
+  margin: 14px 0;
+  overflow: hidden;
+  font-size: 16px;
+}
+.marked > div {
+  background: var(--tone);
+  padding: 10px 12px;
+}
+.marked h4,
+.marked p,
+.marked footer,
+.marked details {
+  margin: 12px 14px;
+}
+.marked footer {
+  border-top: 2px dashed #ded9ce;
+  padding-top: 10px;
+}
+.marked summary,
+.reader a {
+  cursor: pointer;
+  color: #4f4491;
+  text-decoration: underline;
+  font-weight: 900;
+}
+.reader {
+  margin: auto;
+  max-height: 90dvh;
+  width: min(820px, 94vw);
+  padding: clamp(16px, 4vw, 44px);
+  color: var(--ink);
+  background: var(--card);
+  border: 3px solid;
+  border-radius: 20px;
+  overflow-wrap: anywhere;
+}
+.reader::backdrop {
+  background: #131633bd;
+}
+.reader article {
+  white-space: pre-wrap;
+  line-height: 1.6;
+  font-size: 18px;
+}
+.reader > div {
+  position: sticky;
+  top: 0;
+  background: var(--card);
+  padding-bottom: 10px;
+}
+
+.dictate {
+  margin: 14px 0;
+}
+.content .dictate textarea {
+  margin: 0;
+}
+.dictate:has(small:not(:empty)) .voice {
+  top: 36px;
+}
+.content .idea {
+  line-height: 1.22;
+  text-wrap: pretty;
+  font-size: clamp(19px, 1.58vw, 26px);
+}
+@media (max-width: 520px) {
+  .content .dictate textarea {
+    padding-right: 12px;
+    padding-bottom: 49px;
+  }
+  .dictate .voice,
+  .dictate:has(small:not(:empty)) .voice {
+    top: 65px;
+    transform: none;
+  }
+  .tools .connection {
+    display: none;
   }
 }

@@ -31,26 +31,22 @@ export function respond(view: ReturnType<typeof teachingView>) {
         : /^(got it|okay)\b[^?]{0,80}$/i.test(line)),
   );
 }
-export function speak(view: ReturnType<typeof examView>) {
-  const allowed = recall(view);
-  return generate(
+export async function speak(view: ReturnType<typeof examView>) {
+  const reply = await generate(
     "student_answer",
-    "You are Alex answering the professor. Answer the question by selecting the most relevant complete sentence or consecutive sentences from note, verbatim. Keep necessary context and include relevant clarifications, even if mistaken. Never add anything or repair the teacher. If unsure, copy the full note.",
+    "Answer the professor as Alex in the question language. Explain in your own words, briefly applying what your note says to the question. Use only this note, even when mistaken. Preserve uncertainty and contradictions. Never add outside knowledge. If the note is insufficient, state what you remember and where your knowledge ends.",
     view,
     z.strictObject({ answer: z.string() }),
-    0.2,
-    ({ answer }) => {
-      // Only accept complete sentences, so an excerpt cannot remove a negation.
-      const quote = answer.trim();
-      const start = allowed.indexOf(quote);
-      const end = start + quote.length;
-      return (
-        !!quote &&
-        start >= 0 &&
-        (start === 0 || /[.!?。！？]\s+$/u.test(allowed.slice(0, start))) &&
-        (end === allowed.length ||
-          (/[.!?。！？]$/u.test(quote) && /\s/u.test(allowed[end])))
-      );
-    },
+    0.3,
+    (v) => !!v.answer.trim() && v.answer.length <= 480,
   );
+  if (!reply || reply.answer.trim() === recall(view)) return reply;
+  const check = await generate(
+    "memory_check",
+    "Check whether every claim of the answer follows from the note alone. Allow translations, paraphrases and direct implications. Reject new facts, corrections, reversed claims and unsupported guesses. Never assess whether the note itself is true.",
+    { note: view.note, answer: reply.answer },
+    z.strictObject({ supported: z.boolean() }),
+    0,
+  );
+  return check?.supported ? reply : null;
 }

@@ -11,25 +11,11 @@ import {
   type Concept,
 } from "./session";
 import { examView, recall, teachingView, isSkip } from "./studentView";
-import { terms, localExam } from "./material";
+import { localExam } from "./material";
 
-import { sampleAssessment } from "./demo";
+import { localGrade } from "./localGrade";
 export function assess(n: Concept, reference: string) {
-  const source = terms(reference),
-    answer = terms(n.note),
-    title = terms(n.label);
-  const hits = [...source].filter((w) => answer.has(w) && !title.has(w)).length;
-  const negated = (s: string) => /(?:^|\s)(?:not|never|нет|не)\s/i.test(s);
-  const status: Status = !n.note
-    ? "empty"
-    : n.note.trim() === reference.trim()
-      ? "solid"
-      : (sampleAssessment(reference, n.note) ??
-        (!hits
-          ? "wrong"
-          : hits >= 2 && negated(reference) === negated(n.note)
-            ? "solid"
-            : "partial"));
+  const status = localGrade(n.label, n.note, reference);
   return {
     ...n,
     status,

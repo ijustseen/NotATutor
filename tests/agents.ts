@@ -54,6 +54,7 @@ test("planner, student isolation, independent exam, leak protection and offline 
         ],
       },
       professor_grade: { status: "wrong", feedback: "Water turns to vapor." },
+      memory_check: { supported: false },
       student_answer: { answer: "The correct answer is water vapor." },
     };
     const content =
