@@ -2,8 +2,10 @@ import { passages, sample, assemble, localOutline } from "./material";
 
 // Match the source passage, since live planning can reorder or merge topics.
 const topics = passages(sample);
+const parts = [topics[0], topics[3], topics[5], topics[6]];
+export const demoSize = parts.length;
+
 export function quickDemo() {
-  const parts = [topics[0], topics[3], topics[6]];
   const outline = localOutline(parts, "Gradient Descent");
   outline.ideas[0].label = "Loss";
   return {

@@ -1,6 +1,6 @@
 import { makeCourse } from "../lib/client";
 import { readMaterial } from "../lib/files";
-import { quickDemo } from "../lib/demo";
+import { demoSize, quickDemo } from "../lib/demo";
 import type { Course } from "../lib/session";
 import { useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
@@ -158,7 +158,11 @@ export default function MaterialGate({
           {progress || (file ? "Start lesson" : "Start quick demo")}{" "}
           <span aria-hidden>→</span>
         </button>
-        {!file && <small>Gradient Descent · 3 ideas · 3 exam questions</small>}
+        {!file && (
+          <small>
+            Gradient Descent · {demoSize} ideas · {demoSize} exam questions
+          </small>
+        )}
       </motion.section>
     </motion.main>
   );

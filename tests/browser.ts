@@ -174,25 +174,26 @@ async function check() {
     await p.locator(".recall").waitFor();
     assert.match(await p.locator(".recall").innerText(), /prediction errors/);
     await p.locator(".quick button").first().click();
-    await p.getByText("Idea 3 of 3").waitFor();
+    await p.getByText("Idea 3 of 4").waitFor();
+    assert.match(await p.locator(".idea").innerText(), /minimum/i);
     assert.equal(await nodes.count(), 2);
     assert.equal(await p.locator("[data-grade]").count(), 0);
     await p.context().setOffline(false);
     await viaHome();
     await click("Start quick demo");
     await p.locator(".material-gate").waitFor({ state: "detached" });
-    await p.getByText("Idea 1 of 3").waitFor();
+    await p.getByText("Idea 1 of 4").waitFor();
     assert.equal(await nodes.count(), 0);
     await p.reload({ waitUntil: "networkidle" });
-    await p.getByText("Idea 1 of 3").waitFor();
-    for (const choice of [0, 1, 0])
+    await p.getByText("Idea 1 of 4").waitFor();
+    for (const choice of [0, 1, 1, 0])
       await p.locator(".quick button").nth(choice).click();
     await click("Send to the exam");
-    await p.getByText("Question 1 of 3").waitFor();
+    await p.getByText("Question 1 of 4").waitFor();
     await viaHome();
     await click("Start quick demo");
     await p.locator(".material-gate").waitFor({ state: "detached" });
-    await p.getByText("Idea 1 of 3").waitFor();
+    await p.getByText("Idea 1 of 4").waitFor();
     assert.equal(await nodes.count(), 0);
     await viaHome();
 

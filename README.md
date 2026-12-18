@@ -8,7 +8,7 @@ Use Node.js 22.13+ and npm. Run `npm ci`, then `npm run dev` and open http://loc
 
 ## Start a lesson
 
-Choose TXT, Markdown, DOCX or PDF with a text layer. The browser extracts text on **Start lesson**. Image-only scans require OCR outside the app. Each file can be up to 12 MiB, 80,000 extracted characters and 350 passages. **Start quick demo** covers loss, learning rate and overshoot with at most one follow-up and three exam questions. **Home** clears your lesson. **Show QR code** on the report opens a shareable code for https://not-a-tutor.vercel.app/demo.
+Choose TXT, Markdown, DOCX or PDF with a text layer. The browser extracts text on **Start lesson**. Image-only scans require OCR outside the app. Each file can be up to 12 MiB, 80,000 extracted characters and 350 passages. **Start quick demo** covers loss, learning rate, minimum and overshoot with at most one follow-up and four exam questions. **Home** clears your lesson. **Show QR code** on the report opens a shareable code for https://not-a-tutor.vercel.app/demo.
 
 The built-in sample offers two one-tap demo replies per topic, including a common misconception. They are hidden for uploaded files. You can also type your own explanation. The professor awards 1 point for the correct core idea, ½ for partial understanding and 0 for an incorrect or missing answer.
 
